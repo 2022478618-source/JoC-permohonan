@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job on Campus (JoC) UiTM - Prototaip Portal Bersekuriti</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* UiTM Corporate Colors Branding */
+        :root {
+            --uitm-purple: #3c1053;
+            --uitm-purple-light: #521771;
+            --uitm-gold: #cfaf41;
+            --uitm-gold-hover: #b59738;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <header class="bg-[#3c1053] text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white p-2 rounded-lg flex items-center justify-center shadow-inner">
+                        <span class="text-[#3c1053] font-black text-xl tracking-tighter">UiTM</span>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-wide text-white">Job on Campus <span class="text-[#cfaf41]">(JoC)</span></h1>
+                        <p class="text-xs text-purple-200">Portal Pengurusan & Permohonan Bersekuriti</p>
+                    </div>
+                </div>
+
+                <nav class="flex space-x-2 bg-[#521771] p-1.5 rounded-xl border border-purple-900/50">
+                    <button onclick="switchView('admin')" id="tab-admin" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center space-x-2 bg-[#cfaf41] text-[#3c1053] shadow-sm font-semibold">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Admin View</span>
+                    </button>
+                    <button onclick="switchView('ptj')" id="tab-ptj" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center space-x-2 text-purple-200 hover:text-white hover:bg-purple-800/50">
+                        <i class="fa-solid fa-building-university"></i>
+                        <span>Pihak PTJ</span>
+                    </button>
+                    <button onclick="switchView('student')" id="tab-student" class="nav-tab px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center space-x-2 text-purple-200 hover:text-white hover:bg-purple-800/50">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>Portal Pelajar</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <section id="view-admin" class="view-section space-y-8 animate-fade-in">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-2 md:space-y-0">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Paparan Eksekutif Admin</h2>
+                    <p class="text-sm text-slate-500">Pemantauan analisis permohonan, penempatan, dan keselamatan sesi real-time.</p>
+                </div>
+                <div class="flex items-center space-x-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 shadow-xs">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>Kawalan Identiti & Sesi Aktif</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                    <div class="space-y-2">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jumlah Kekosongan Aktif</p>
+                        <h3 id="stat-active-jobs" class="text-3xl font-bold text-slate-900">2</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-50 text-[#3c1053] rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                    <div class="space-y-2">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Jumlah Permohonan Pelajar</p>
+                        <h3 id="stat-total-apps" class="text-3xl font-bold text-slate-900">1</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-amber-50 text-[#cfaf41] rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-file-invoice"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                    <div class="space-y-2">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">PTJ Paling Aktif</p>
+                        <h3 id="stat-active-ptj" class="text-xl font-bold text-slate-900 truncate max-w-[150px]">KPPIM</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-building"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
+                    <div class="space-y-2">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kadar Penempatan Staf</p>
+                        <h3 id="stat-placement-rate" class="text-3xl font-bold text-slate-900">17%</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-100 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <h4 class="font-bold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-chart-bar text-[#3c1053]"></i>
+                            <span>Statistik Permohonan Mengikut Kategori Fakulti</span>
+                        </h4>
+                    </div>
+                    <div class="h-64 relative">
+                        <canvas id="adminChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-xs flex flex-col h-[340px]">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                        <h4 class="font-bold text-slate-900 flex items-center space-x-2">
+                            <i class="fa-solid fa-shield-halved text-[#cfaf41] animate-pulse"></i>
+                            <span>Audit Keselamatan & Log Aktiviti</span>
+                        </h4>
+                        <span class="bg-purple-100 text-[#3c1053] text-[10px] font-extrabold px-2 py-0.5 rounded-full">LIVE</span>
+                    </div>
+                    <div id="activity-log-container" class="flex-grow overflow-y-auto space-y-3 pr-1 text-sm text-slate-600">
+                        </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-ptj" class="view-section hidden space-y-8 max-w-4xl mx-auto animate-fade-in">
+            
+            <div id="ptj-login-box" class="max-w-md mx-auto bg-white p-8 rounded-2xl border border-slate-200 shadow-xl space-y-6 mt-12">
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 bg-purple-50 text-[#3c1053] rounded-full flex items-center justify-center text-2xl mx-auto border border-purple-100">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">Log Masuk Staf / PTJ UiTM</h3>
+                    <p class="text-xs text-slate-500">Sila masukkan ID Staf rasmi anda untuk membuka peluang pekerjaan JoC.</p>
+                </div>
+                <form id="form-ptj-login" class="space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-slate-600">No. ID Pekerja / Staf UiTM</label>
+                        <input type="text" id="login-staff-id" required placeholder="Contoh: 451922" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-slate-600">Kata Laluan</label>
+                        <input type="password" id="login-staff-pass" required placeholder="••••••••" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-[#3c1053] text-white font-bold text-sm rounded-xl hover:bg-[#521771] transition shadow-md cursor-pointer">
+                        Sahkan Identiti Staf
+                    </button>
+                </form>
+            </div>
+
+            <div id="ptj-form-content" class="hidden space-y-6">
+                <div class="flex items-center justify-between bg-white px-5 py-3 rounded-xl border border-slate-200 shadow-xs">
+                    <div class="flex items-center space-x-2 text-xs text-slate-600">
+                        <i class="fa-solid fa-circle-user text-emerald-500 text-sm"></i>
+                        <span>Sesi Aktif Staf ID: <b id="user-display-staff-id" class="text-slate-900"></b></span>
+                    </div>
+                    <button onclick="logoutRole('ptj')" class="text-xs font-semibold text-rose-600 hover:underline flex items-center space-x-1">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span>Log Keluar</span>
+                    </button>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Sistem Pembukaan Peluang Kerjaya JoC</h2>
+                    <p class="text-sm text-slate-500">Sila lengkapkan borang di bawah bagi memohon penempatan pelajar kerja sambilan di PTJ anda.</p>
+                </div>
+
+                <div class="bg-gradient-to-r from-[#3c1053] to-[#521771] text-white p-5 rounded-2xl shadow-sm flex items-start space-x-4">
+                    <div class="bg-white/10 p-2.5 rounded-xl mt-0.5 text-[#cfaf41]">
+                        <i class="fa-solid fa-circle-info text-xl"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h4 class="font-bold text-sm text-[#cfaf41]">Maklumat Penting Program Job on Campus (JoC)</h4>
+                        <p class="text-xs text-purple-100 leading-relaxed">
+                            Setiap pembukaan jawatan tertakluk kepada kadar jam bekerja maksimum 20 jam seminggu bagi mengelakkan gangguan akademik pelajar.
+                        </p>
+                    </div>
+                </div>
+
+                <form id="form-ptj-job" class="bg-white border border-slate-100 shadow-xs rounded-2xl divide-y divide-slate-100">
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <h3 class="text-base font-bold text-[#3c1053] flex items-center space-x-2">
+                            <span class="w-6 h-6 bg-purple-50 text-[#3c1053] rounded-full inline-flex items-center justify-center text-xs font-bold">A</span>
+                            <span>Maklumat Penyelia & Jabatan</span>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Nama Pusat Tanggungjawab (PTJ)</label>
+                                <input type="text" id="input-ptj-name" required placeholder="Contoh: Fakulti Sains Komputer & Matematik" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Kampus Cawangan</label>
+                                <select id="input-campus" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                                    <option value="Shah Alam (Kampus Utama)">Shah Alam (Kampus Utama)</option>
+                                    <option value="Puncak Alam">Puncak Alam</option>
+                                    <option value="Puncak Perdana">Puncak Perdana</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Nama Penyelia</label>
+                                <input type="text" id="input-supervisor" required placeholder="Nama penuh beserta gelaran" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Jawatan Penyelia</label>
+                                <input type="text" id="input-designation" required placeholder="Contoh: Pegawai Teknologi Maklumat" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Emel Rasmi Penyelia</label>
+                                <input type="email" id="input-email" required placeholder="username@uitm.edu.my" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">No. Telefon / Sambungan</label>
+                                <input type="tel" id="input-phone" required placeholder="Contoh: 03-5544XXXX" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                            </div>
+                            <div class="sm:col-span-2 space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Lokasi Fizikal Penempatan JoC</label>
+                                <input type="text" id="input-location" required placeholder="Contoh: Makmal ICT Aras 3, Blok A, FSKM" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <h3 class="text-base font-bold text-[#3c1053] flex items-center space-x-2">
+                            <span class="w-6 h-6 bg-purple-50 text-[#3c1053] rounded-full inline-flex items-center justify-center text-xs font-bold">B</span>
+                            <span>Maklumat Tawaran Kerjaya</span>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Nama Jawatan / Kategori</label>
+                                <input type="text" id="input-job-title" required placeholder="Contoh: Pembantu Makmal Komputer" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Jenis Penempatan</label>
+                                <select id="input-job-type" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                                    <option value="Sambilan Harian">Sambilan Harian (Ad-hoc)</option>
+                                    <option value="Sambilan Berfasa">Sambilan Berfasa (Bulanan)</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-2 space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Ringkasan Skop Kerja & Tanggungjawab</label>
+                                <textarea id="input-job-scope" rows="3" required placeholder="Sila nyatakan skop tugasan harian secara ringkas..." class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition resize-none"></textarea>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Pilihan Waktu Bekerja</label>
+                                <select id="input-job-hours" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                                    <option value="Waktu Pejabat Flexible (Isnin-Jumaat)">Waktu Pejabat Flexible (Isnin-Jumaat)</option>
+                                    <option value="Sif/Shift (Termasuk Hujung Minggu)">Sif/Shift (Termasuk Hujung Minggu)</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Poster Iklan Digital (Optimized Room)</label>
+                                <div class="border-2 border-dashed border-slate-200 rounded-xl p-3 bg-slate-50/50 flex items-center space-x-3 text-slate-500">
+                                    <i class="fa-solid fa-image text-slate-400 text-lg"></i>
+                                    <p class="text-xs text-slate-500">Sistem Fail Ringan Automatik Diaktifkan</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 space-y-6">
+                        <h3 class="text-base font-bold text-[#3c1053] flex items-center space-x-2">
+                            <span class="w-6 h-6 bg-purple-50 text-[#3c1053] rounded-full inline-flex items-center justify-center text-xs font-bold">C</span>
+                            <span>Kriteria & Keperluan Calon</span>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Kemahiran Teknikal Utama</label>
+                                <select id="input-req-skill" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                                    <option value="Pengurusan Data & Keurusetiaan">Pengurusan Data & Keurusetiaan</option>
+                                    <option value="Penyelenggaraan ICT & Perisian">Penyelenggaraan ICT & Perisian</option>
+                                    <option value="Reka Bentuk Grafik & Multimedia">Reka Bentuk Grafik & Multimedia</option>
+                                </select>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Kemahiran Tambahan (Opsyenal)</label>
+                                <input type="text" id="input-req-additional" placeholder="Contoh: Mahir Canva" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-semibold text-slate-600">Sasaran Bidang / Fakulti Pelajar</label>
+                                <select id="input-req-faculty" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                                    <option value="Semua Fakulti Terbuka">Semua Fakulti Terbuka</option>
+                                    <option value="Kolej Pengajian Pengkomputeran, Informatik dan Media">Kolej Pengajian Pengkomputeran, Informatik dan Media</option>
+                                    <option value="Fakulti Pengurusan dan Perniagaan">Fakulti Pengurusan dan Perniagaan</option>
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 pt-1">
+                                <div class="space-y-2">
+                                    <label class="text-xs font-semibold text-slate-600 block">CV Diperlukan?</label>
+                                    <div class="flex items-center space-x-4 h-10">
+                                        <label class="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer"><input type="radio" name="req-cv" value="Ya" checked class="text-[#3c1053]"> <span>Ya</span></label>
+                                        <label class="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer"><input type="radio" name="req-cv" value="Tidak" class="text-[#3c1053]"> <span>Tidak</span></label>
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-xs font-semibold text-slate-600 block">Perlu Temuduga?</label>
+                                    <div class="flex items-center space-x-4 h-10">
+                                        <label class="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer"><input type="radio" name="req-interview" value="Ya" checked class="text-[#3c1053]"> <span>Ya</span></label>
+                                        <label class="flex items-center space-x-2 text-sm text-slate-700 cursor-pointer"><input type="radio" name="req-interview" value="Tidak" class="text-[#3c1053]"> <span>Tidak</span></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 bg-slate-50 rounded-b-2xl space-y-6">
+                        <div class="flex items-start space-x-3">
+                            <input type="checkbox" id="input-declaration" required class="mt-1 w-4 h-4 text-[#3c1053]">
+                            <label for="input-declaration" class="text-xs text-slate-600 leading-relaxed select-none cursor-pointer">
+                                Saya membaca, memahami, dan bertanggungjawab untuk memantau pelajar yang diselia serta mengesahkan pembukaan jawatan ini dibuat secara rasmi oleh wakil PTJ yang sah.
+                            </label>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" class="w-full sm:w-auto px-6 py-3 bg-[#3c1053] text-white font-semibold rounded-xl text-sm hover:bg-[#521771] transition shadow-md flex items-center justify-center space-x-2 cursor-pointer">
+                                <i class="fa-solid fa-paper-plane"></i> <span>Hantar Borang Pembukaan Jawatan</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <section id="view-student" class="view-section hidden space-y-6 animate-fade-in">
+            
+            <div id="student-login-box" class="max-w-md mx-auto bg-white p-8 rounded-2xl border border-slate-200 shadow-xl space-y-6 mt-12">
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 bg-amber-50 text-[#cfaf41] rounded-full flex items-center justify-center text-2xl mx-auto border border-amber-100">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900">Portal Log Masuk Pelajar UiTM</h3>
+                    <p class="text-xs text-slate-500">Sila log masuk menggunakan emel pelajar rasmi untuk memohon kerja sambilan kampus.</p>
+                </div>
+                <form id="form-student-login" class="space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-slate-600">Emel Rasmi Pelajar UiTM</label>
+                        <input type="email" id="login-student-email" required placeholder="2023456789@student.uitm.edu.my" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-slate-600">No. ID Pelajar</label>
+                        <input type="text" id="login-student-id" required placeholder="Contoh: 2023456789" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2.5 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-[#3c1053] text-white font-bold text-sm rounded-xl hover:bg-[#521771] transition shadow-md cursor-pointer">
+                        Sahkan Identiti Pelajar
+                    </button>
+                </form>
+            </div>
+
+            <div id="student-directory-content" class="hidden space-y-6">
+                <div class="flex items-center justify-between bg-white px-5 py-3 rounded-xl border border-slate-200 shadow-xs">
+                    <div class="flex items-center space-x-2 text-xs text-slate-600">
+                        <i class="fa-solid fa-id-card text-purple-600 text-sm"></i>
+                        <span>Akaun Pelajar Sah: <b id="user-display-student-email" class="text-slate-900"></b></span>
+                    </div>
+                    <button onclick="logoutRole('student')" class="text-xs font-semibold text-rose-600 hover:underline flex items-center space-x-1">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span>Log Keluar</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">E-Direktori Kekosongan Kerjaya JoC</h2>
+                        <p class="text-sm text-slate-500">Cari dan mohon penempatan kerjaya dalam kampus anda dengan identiti akaun pelajar yang disahkan.</p>
+                    </div>
+                    <div class="bg-purple-50 text-[#3c1053] px-4 py-2 rounded-xl text-xs font-bold border border-purple-100 flex items-center space-x-2">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>Terdapat <span id="student-jobs-count">2</span> Jawatan Aktif</span>
+                    </div>
+                </div>
+
+                <div id="student-job-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-xs mt-auto">
+        <p>&copy; 2026 Universiti Teknologi MARA (UiTM). Prototaip Pemantauan Sekuriti Gunaan.</p>
+    </footer>
+
+    <div id="student-apply-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 animate-slide-up">
+            <div class="bg-[#3c1053] text-white p-5 flex items-center justify-between">
+                <div>
+                    <span class="text-[10px] uppercase font-bold tracking-widest text-[#cfaf41]">Borang Permohonan Pintar</span>
+                    <h3 id="modal-job-title" class="text-base font-bold text-white truncate max-w-[320px]">Nama Jawatan</h3>
+                    <p id="modal-ptj-name" class="text-xs text-purple-200 truncate">Pusat Tanggungjawab</p>
+                </div>
+                <button onclick="closeApplyModal()" class="text-white hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div id="modal-ptj-requirements-notice" class="bg-amber-50 border-b border-amber-100 px-5 py-3 text-xs text-amber-800 flex items-start space-x-2">
+                <i class="fa-solid fa-circle-exclamation mt-0.5 text-[#cfaf41]"></i>
+                <div id="modal-notice-text"></div>
+            </div>
+
+            <form id="form-student-application" class="p-5 space-y-4">
+                <input type="hidden" id="modal-target-job-id">
+
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-slate-600">Nama Penuh Pelajar</label>
+                    <input type="text" id="stu-name" required placeholder="Masukkan nama penuh anda" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-slate-600">No. Kad Pelajar <span class="text-emerald-600 font-bold">(Dikunci)</span></label>
+                        <input type="text" id="stu-id" readonly class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-200 text-slate-600 outline-none cursor-not-allowed font-semibold">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-semibold text-slate-600">CGPA Terkini</label>
+                        <input type="number" step="0.01" min="0.00" max="4.00" id="stu-cgpa" required placeholder="Contoh: 3.65" class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                    </div>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-slate-600">Fakulti / Kolej Pengajian</label>
+                    <select id="stu-faculty" required class="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-[#3c1053] outline-none transition">
+                        <option value="Kolej Pengajian Pengkomputeran, Informatik dan Media">Kolej Pengajian Pengkomputeran, Informatik dan Media (KPPIM)</option>
+                        <option value="Fakulti Pengurusan dan Perniagaan">Fakulti Pengurusan dan Perniagaan</option>
+                        <option value="Fakulti Kejuruteraan">Fakulti Kejuruteraan</option>
+                    </select>
+                </div>
+
+                <div id="conditional-fields-container" class="space-y-3 bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Pengesahan Dokumen (Berdasarkan Keperluan PTJ):</p>
+                    <div id="checkbox-cv-holder" class="flex items-center space-x-2 hidden">
+                        <input type="checkbox" required id="chk-confirm-cv" class="rounded text-[#3c1053]">
+                        <label for="chk-confirm-cv" class="text-xs text-slate-600">Saya mengesahkan fail CV dipautkan bersama akaun emel pelajar saya.</label>
+                    </div>
+                    <div id="checkbox-interview-holder" class="flex items-center space-x-2 hidden">
+                        <input type="checkbox" required id="chk-confirm-interview" class="rounded text-[#3c1053]">
+                        <label for="chk-confirm-interview" class="text-xs text-slate-600">Saya sedia dihubungi menerusi emel pelajar untuk sesi temuduga.</label>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeApplyModal()" class="px-4 py-2 text-xs font-medium text-slate-500 hover:text-slate-700">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 bg-[#cfaf41] hover:bg-[#b59738] text-[#3c1053] font-bold rounded-xl text-xs transition shadow-sm">
+                        Hantar Permohonan Rasmi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- 4.1 SIMULATED APPLICATION GLOBAL STATE ---
+        let appState = {
+            // Authentication States
+            auth: {
+                ptj: { isLoggedIn: false, staffId: "" },
+                student: { isLoggedIn: false, studentId: "", email: "" }
+            },
+            jobs: [
+                {
+                    id: 1,
+                    ptj: "Kolej Pengajian Pengkomputeran, Informatik dan Media",
+                    campus: "Shah Alam (Kampus Utama)",
+                    supervisor: "Dr. Mohd Izwan",
+                    designation: "Pensyarah Kanan / Penyelaras Makmal",
+                    email: "izwan@uitm.edu.my",
+                    phone: "03-55441122",
+                    location: "Aras 4, Blok Komputer FSKM",
+                    title: "Pembantu Makmal Web & JavaScript",
+                    type: "Sambilan Harian",
+                    scope: "Membantu pelajar dalam praktikal kod asas HTML/CSS dan menyusun jadual tempahan komputer makmal.",
+                    hours: "Waktu Pejabat Flexible (Isnin-Jumaat)",
+                    skill: "Penyelenggaraan ICT & Perisian",
+                    additional: "Tahu asas Tailwind CSS adalah bonus.",
+                    faculty: "Kolej Pengajian Pengkomputeran, Informatik dan Media",
+                    cvRequired: "Ya",
+                    interviewRequired: "Ya",
+                    datePosted: "Tadi"
+                },
+                {
+                    id: 2,
+                    ptj: "Perpustakaan Tun Abdul Razak (PTAR)",
+                    campus: "Puncak Alam",
+                    supervisor: "Puan Siti Aminah",
+                    designation: "Pustakawan Kanan",
+                    email: "aminah@uitm.edu.my",
+                    phone: "03-32584455",
+                    location: "Kaunter Sirkulasi Utama PTAR 1",
+                    title: "Pembantu Khidmat Pelanggan & Keurusetiaan",
+                    type: "Sambilan Berfasa",
+                    scope: "Menguruskan sistem pulangan buku dan melayan pertanyaan pelajar di kaunter.",
+                    hours: "Sif/Shift (Termasuk Hujung Minggu)",
+                    skill: "Khidmat Pelanggan & Kaunter",
+                    additional: "Mesra dan menepati masa.",
+                    faculty: "Semua Fakulti Terbuka",
+                    cvRequired: "Tidak",
+                    interviewRequired: "Ya",
+                    datePosted: "1 Jam Lalu"
+                }
+            ],
+            applications: [
+                { id: 1, jobId: 1, studentName: "Muhammad Farhan", studentId: "2024123456", faculty: "Kolej Pengajian Pengkomputeran, Informatik dan Media", cgpa: 3.82 }
+            ],
+            activityLogs: [
+                "Sistem sekuriti JoC diaktifkan.",
+                "Menunggu pengesahan identiti pengguna..."
+            ]
+        };
+
+        let chartInstance = null;
+
+        // --- 4.2 NAVIGATION & LOGIN CONTROLLER ---
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(section => section.classList.add('hidden'));
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.className = "nav-tab px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center space-x-2 text-purple-200 hover:text-white hover:bg-purple-800/50";
+            });
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            document.getElementById(`tab-${viewName}`).className = "nav-tab px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center space-x-2 bg-[#cfaf41] text-[#3c1053] shadow-sm font-semibold";
+
+            // Enforce UI rendering depending on specific authentication status
+            if (viewName === 'admin') {
+                renderAdminView();
+            } else if (viewName === 'ptj') {
+                togglePtjDisplay();
+            } else if (viewName === 'student') {
+                toggleStudentDisplay();
+            }
+        }
+
+        function togglePtjDisplay() {
+            if (appState.auth.ptj.isLoggedIn) {
+                document.getElementById('ptj-login-box').classList.add('hidden');
+                document.getElementById('ptj-form-content').classList.remove('hidden');
+                document.getElementById('user-display-staff-id').innerText = appState.auth.ptj.staffId;
+            } else {
+                document.getElementById('ptj-login-box').classList.remove('hidden');
+                document.getElementById('ptj-form-content').classList.add('hidden');
+            }
+        }
+
+        function toggleStudentDisplay() {
+            if (appState.auth.student.isLoggedIn) {
+                document.getElementById('student-login-box').classList.add('hidden');
+                document.getElementById('student-directory-content').classList.remove('hidden');
+                document.getElementById('user-display-student-email').innerText = appState.auth.student.email;
+                renderStudentView();
+            } else {
+                document.getElementById('student-login-box').classList.remove('hidden');
+                document.getElementById('student-directory-content').classList.add('hidden');
+            }
+        }
+
+        // --- 4.3 AUTHENTICATION SUBMISSION HANDLERS (SIMULATION) ---
+        document.getElementById('form-ptj-login').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const staffIdInput = document.getElementById('login-staff-id').value;
+            
+            appState.auth.ptj.isLoggedIn = true;
+            appState.auth.ptj.staffId = staffIdInput;
+            
+            addLog(`[🔐 AUTH] Staf ID: ${staffIdInput} berjaya log masuk untuk Pihak PTJ.`);
+            togglePtjDisplay();
+        });
+
+        document.getElementById('form-student-login').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const emailInput = document.getElementById('login-student-email').value;
+            const idInput = document.getElementById('login-student-id').value;
+
+            // Simple validation rule matching authentic corporate structure
+            if(!emailInput.endsWith('@student.uitm.edu.my')) {
+                alert('Sila gunakan emel rasmi @student.uitm.edu.my sahaja.');
+                return;
+            }
+
+            appState.auth.student.isLoggedIn = true;
+            appState.auth.student.studentId = idInput;
+            appState.auth.student.email = emailInput;
+
+            addLog(`[🔐 AUTH] Pelajar No: ${idInput} disahkan aktif menerusi emel.`);
+            toggleStudentDisplay();
+        });
+
+        function logoutRole(role) {
+            appState.auth[role].isLoggedIn = false;
+            addLog(`[🚪 LOGOUT] Sesi bagi peranan ${role.toUpperCase()} telah ditamatkan.`);
+            if(role === 'ptj') togglePtjDisplay();
+            if(role === 'student') toggleStudentDisplay();
+        }
+
+        // --- 4.4 LOG REAL-TIME ACTIVITY ENGINE ---
+        function addLog(message) {
+            const timestamp = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            appState.activityLogs.unshift(`[${timestamp}] ${message}`);
+            renderLogContainer();
+        }
+
+        function renderLogContainer() {
+            const container = document.getElementById('activity-log-container');
+            container.innerHTML = appState.activityLogs.map(log => `
+                <div class="p-2 bg-slate-50 border border-slate-100 rounded-xl flex items-start space-x-2 animate-fade-in">
+                    <i class="fa-solid fa-key ${log.includes('AUTH') ? 'text-emerald-500' : 'text-purple-500'} mt-1 text-[10px]"></i>
+                    <p class="text-xs text-slate-700 font-mono leading-tight">${log}</p>
+                </div>
+            `).join('');
+        }
+
+        // --- 4.5 ADMIN DASHBOARD METRICS RENDER ---
+        function renderAdminView() {
+            const activeJobsCount = appState.jobs.length;
+            const totalAppsCount = appState.applications.length;
+            
+            let ptjCounts = {};
+            appState.jobs.forEach(j => ptjCounts[j.ptj] = (ptjCounts[j.ptj] || 0) + 1);
+            let topPtj = Object.keys(ptjCounts).reduce((a, b) => ptjCounts[a] > ptjCounts[b] ? a : b, "Tiada");
+            if (topPtj.length > 15) topPtj = topPtj.substring(0, 15) + "...";
+
+            const placementRate = totalAppsCount > 0 ? Math.min(Math.round((totalAppsCount / (activeJobsCount * 3)) * 100), 100) : 0;
+
+            document.getElementById('stat-active-jobs').innerText = activeJobsCount;
+            document.getElementById('stat-total-apps').innerText = totalAppsCount;
+            document.getElementById('stat-active-ptj').innerText = topPtj;
+            document.getElementById('stat-placement-rate').innerText = `${placementRate}%`;
+
+            renderLogContainer();
+            updateChartData();
+        }
+
+        // --- 4.6 CHARTJS CONTROLLER ---
+        function updateChartData() {
+            let facultyData = { "KPPIM (Sains Komputer)": 0, "Pengurusan / Bisnes": 0, "Kejuruteraan": 0 };
+            appState.applications.forEach(app => {
+                if (app.faculty.includes("Pengkomputeran")) facultyData["KPPIM (Sains Komputer)"]++;
+                else if (app.faculty.includes("Pengurusan")) facultyData["Pengurusan / Bisnes"]++;
+                else if (app.faculty.includes("Kejuruteraan")) facultyData["Kejuruteraan"]++;
+            });
+
+            const ctx = document.getElementById('adminChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(facultyData),
+                    datasets: [{
+                        label: 'Permohonan Sah Masuk',
+                        data: Object.values(facultyData),
+                        backgroundColor: '#521771',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        // --- 4.7 PORTAL PELAJAR JOB LISTINGS ---
+        function renderStudentView() {
+            const container = document.getElementById('student-job-cards-grid');
+            document.getElementById('student-jobs-count').innerText = appState.jobs.length;
+
+            container.innerHTML = appState.jobs.map(job => `
+                <div class="bg-white border border-slate-100 rounded-2xl shadow-xs p-5 flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-purple-50 text-[#3c1053] text-[10px] font-bold px-2 py-1 rounded-md border border-purple-100">${job.type}</span>
+                            <span class="text-[10px] text-slate-400 font-medium">${job.datePosted}</span>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm leading-snug">${job.title}</h4>
+                            <p class="text-xs font-semibold text-[#cfaf41] truncate">${job.ptj}</p>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-3 text-[11px] text-slate-600 space-y-1 border border-slate-100">
+                            <p class="truncate"><i class="fa-solid fa-location-dot w-4 text-slate-400"></i><b>Lokasi:</b> ${job.location}</p>
+                            <p class="truncate"><i class="fa-solid fa-clock w-4 text-slate-400"></i><b>Waktu:</b> ${job.hours}</p>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[10px] text-slate-400">Keperluan CV: <b>${job.cvRequired}</b></span>
+                        <button onclick="openApplyModal(${job.id})" class="px-3.5 py-1.5 bg-[#3c1053] text-white text-xs font-bold rounded-lg cursor-pointer">Mohon Sekarang</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- 4.8 SMART APPLY MODAL & SECURE AUTOFILL ---
+        function openApplyModal(jobId) {
+            const matchedJob = appState.jobs.find(j => j.id === jobId);
+            if (!matchedJob) return;
+
+            document.getElementById('modal-target-job-id').value = matchedJob.id;
+            document.getElementById('modal-job-title').innerText = matchedJob.title;
+            document.getElementById('modal-ptj-name').innerText = matchedJob.ptj;
+
+            // 🌟 CRITICAL UI SECURITY FIX: Inject locked authenticated ID directly
+            document.getElementById('stu-id').value = appState.auth.student.studentId;
+
+            let noticeText = `Kriteria Pengesahan: Terbuka kepada [${matchedJob.faculty}]. Memerlukan kemahiran [${matchedJob.skill}].`;
+            document.getElementById('modal-notice-text').innerText = noticeText;
+
+            const cvHolder = document.getElementById('checkbox-cv-holder');
+            const intHolder = document.getElementById('checkbox-interview-holder');
+
+            if (matchedJob.cvRequired === 'Ya') cvHolder.classList.remove('hidden');
+            else cvHolder.classList.add('hidden');
+
+            if (matchedJob.interviewRequired === 'Ya') intHolder.classList.remove('hidden');
+            else intHolder.classList.add('hidden');
+
+            document.getElementById('student-apply-modal').classList.remove('hidden');
+        }
+
+        function closeApplyModal() {
+            document.getElementById('student-apply-modal').classList.add('hidden');
+            document.getElementById('form-student-application').reset();
+        }
+
+        // --- 4.9 SUBMISSIONS WITH SIMULATED AUDIT TRAIL RECOPDS ---
+        document.getElementById('form-ptj-job').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const titleVal = document.getElementById('input-job-title').value;
+            const ptjVal = document.getElementById('input-ptj-name').value;
+
+            const newJob = {
+                id: appState.jobs.length + 1,
+                ptj: ptjVal,
+                campus: document.getElementById('input-campus').value,
+                supervisor: document.getElementById('input-supervisor').value,
+                designation: document.getElementById('input-designation').value,
+                email: document.getElementById('input-email').value,
+                phone: document.getElementById('input-phone').value,
+                location: document.getElementById('input-location').value,
+                title: titleVal,
+                type: document.getElementById('input-job-type').value,
+                scope: document.getElementById('input-job-scope').value,
+                hours: document.getElementById('input-job-hours').value,
+                skill: document.getElementById('input-req-skill').value,
+                additional: document.getElementById('input-req-additional').value,
+                faculty: document.getElementById('input-req-faculty').value,
+                cvRequired: document.querySelector('input[name="req-cv"]:checked').value,
+                interviewRequired: document.querySelector('input[name="req-interview"]:checked').value,
+                datePosted: "Baru Sahaja"
+            };
+
+            appState.jobs.push(newJob);
+            addLog(`[📂 KERJA] Staf (${appState.auth.ptj.staffId}) membuka tawaran "${titleVal}" di ${ptjVal}.`);
+
+            this.reset();
+            alert(`Jawatan berjaya disahkan dan diterbitkan!`);
+            switchView('student');
+        });
+
+        document.getElementById('form-student-application').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const targetJobId = parseInt(document.getElementById('modal-target-job-id').value);
+            const stuNameVal = document.getElementById('stu-name').value;
+            const matchedJob = appState.jobs.find(j => j.id === targetJobId);
+
+            const newApp = {
+                id: appState.applications.length + 1,
+                jobId: targetJobId,
+                studentName: stuNameVal,
+                studentId: appState.auth.student.studentId, // Pull verified state securely
+                faculty: document.getElementById('stu-faculty').value,
+                cgpa: parseFloat(document.getElementById('stu-cgpa').value)
+            };
+
+            appState.applications.push(newApp);
+            addLog(`[📝 MOHON] Pelajar ${appState.auth.student.studentId} memohon jawatan "${matchedJob.title}"`);
+
+            closeApplyModal();
+            alert(`Permohonan rasmi anda berjaya dihantar.`);
+            switchView('admin');
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAdminView();
+        });
+    </script>
+</body>
+</html>
